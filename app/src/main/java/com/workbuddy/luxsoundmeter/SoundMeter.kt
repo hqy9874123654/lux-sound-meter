@@ -3,7 +3,6 @@ package com.workbuddy.luxsoundmeter
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
-import kotlin.math.coerceIn
 import kotlin.math.log10
 import kotlin.math.sqrt
 

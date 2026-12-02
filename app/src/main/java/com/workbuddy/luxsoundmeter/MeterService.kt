@@ -142,9 +142,8 @@ class MeterService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT
         }
 
-        val openIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-        }
+        val openIntent = Intent(this, MainActivity::class.java)
+        openIntent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
         val openPending = PendingIntent.getActivity(this, 0, openIntent, flags)
 
         val stopIntent = Intent(this, MeterService::class.java).apply { action = ACTION_STOP_ALL }
@@ -181,7 +180,7 @@ class MeterService : Service() {
             ).apply {
                 description = getString(R.string.notification_channel_desc)
             }
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java)?.createNotificationChannel(channel)
         }
     }
 
