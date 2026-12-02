@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">感知仪表</string>
+
+    <!-- 底部导航 -->
+    <string name="tab_light">光照</string>
+    <string name="tab_sound">响度</string>
+    <string name="tab_history">历史</string>
+
+    <!-- 通用 -->
+    <string name="start_measure">开始测量</string>
+    <string name="stop_measure">停止测量</string>
+    <string name="current_value">当前值</string>
+    <string name="min_value">最低</string>
+    <string name="max_value">最高</string>
+    <string name="avg_value">平均</string>
+    <string name="samples">采样点</string>
+    <string name="unit_lux">lux</string>
+    <string name="unit_db">dB</string>
+    <string name="measuring">正在测量…</string>
+    <string name="status_idle">● 待机</string>
+    <string name="status_recording">● 测量中</string>
+    <string name="idle_hint">点击下方按钮开始记录</string>
+    <string name="duration">时长</string>
+    <string name="trend">实时曲线</string>
+    <string name="level">环境等级</string>
+
+    <!-- 光照 -->
+    <string name="light_title">光照强度检测</string>
+    <string name="light_subtitle">使用手机光线传感器</string>
+    <string name="light_dark">很暗</string>
+    <string name="light_dim">昏暗</string>
+    <string name="light_normal">室内正常</string>
+    <string name="light_bright">明亮</string>
+    <string name="light_strong">强光</string>
+    <string name="light_no_sensor">此设备没有光线传感器</string>
+
+    <!-- 声音 -->
+    <string name="sound_title">环境响度检测</string>
+    <string name="sound_subtitle">使用手机麦克风</string>
+    <string name="sound_quiet">很安静</string>
+    <string name="sound_normal">正常</string>
+    <string name="sound_noisy">较吵</string>
+    <string name="sound_very_noisy">很吵</string>
+    <string name="sound_danger">噪声危险</string>
+    <string name="sound_estimate">数值为相对估算值（未校准麦克风）</string>
+    <string name="sound_no_permission">需要麦克风权限才能测量响度</string>
+    <string name="sound_permission_denied">麦克风权限被拒绝，请在设置中允许</string>
+
+    <!-- 历史 -->
+    <string name="history_title">测量历史</string>
+    <string name="history_empty">还没有记录\n开始一次测量后会自动保存</string>
+    <string name="history_clear">清空历史</string>
+    <string name="history_export">导出 CSV</string>
+    <string name="history_clear_confirm">确定清空全部历史记录？</string>
+    <string name="history_deleted">已清空</string>
+    <string name="history_exported">已导出到下载目录</string>
+    <string name="history_export_fail">导出失败</string>
+    <string name="history_type_light">光照</string>
+    <string name="history_type_sound">响度</string>
+    <string name="history_item_format">%1$s · %2$s</string>
+
+    <!-- 设置与提示 -->
+    <string name="settings">设置</string>
+    <string name="alert_title">阈值提醒</string>
+    <string name="alert_enabled">超过阈值时震动提醒</string>
+    <string name="alert_threshold_high">高阈值</string>
+    <string name="keep_screen_on">测量时保持屏幕常亮</string>
+    <string name="notification_channel_name">测量进行中</string>
+    <string name="notification_channel_desc">显示正在进行的测量状态</string>
+    <string name="notification_title_light">光照测量中</string>
+    <string name="notification_title_sound">响度测量中</string>
+    <string name="notification_stop">停止</string>
+    <string name="permission_required">需要通知权限以显示后台测量状态</string>
+    <string name="sensor_started">已开始记录</string>
+    <string name="sensor_stopped">已停止并保存</string>
+    <string name="ok">确定</string>
+    <string name="cancel">取消</string>
+</resources>
