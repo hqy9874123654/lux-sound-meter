@@ -6,6 +6,7 @@
     <string name="tab_light">光照</string>
     <string name="tab_sound">响度</string>
     <string name="tab_history">历史</string>
+    <string name="tab_settings">设置</string>
 
     <!-- 通用 -->
     <string name="start_measure">开始测量</string>
@@ -62,6 +63,11 @@
 
     <!-- 设置与提示 -->
     <string name="settings">设置</string>
+    <string name="settings_subtitle">提醒与显示偏好</string>
+    <string name="display_settings">显示设置</string>
+    <string name="save_settings">保存设置</string>
+    <string name="settings_note">设置会自动保存，下次打开仍然生效</string>
+    <string name="settings_saved">设置已保存</string>
     <string name="alert_title">阈值提醒</string>
     <string name="alert_enabled">超过阈值时震动提醒</string>
     <string name="alert_threshold_high">高阈值</string>

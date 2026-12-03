@@ -4,27 +4,16 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.view.Menu
-import android.view.MenuItem
-import android.widget.EditText
-import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.viewpager2.adapter.FragmentStateAdapter
-import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.workbuddy.luxsoundmeter.databinding.ActivityMainBinding
-import java.util.Locale
 
-/** 主页面：底部导航 + 左右滑动切换三个功能页 */
+/** 主页面：底部导航切换四个独立页面（光照 / 响度 / 历史 / 设置），无左右滑动 */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
-
-    private val pages = listOf(LightMeterFragment(), SoundMeterFragment(), HistoryFragment())
 
     private val notificationPermissionLauncher: ActivityResultLauncher<String> =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -33,86 +22,54 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setSupportActionBar(binding.toolbar)
 
         MeterEngine.init(this)
         applySettings()
 
-        binding.viewPager.adapter = object : FragmentStateAdapter(this) {
-            override fun getItemCount(): Int = pages.size
-            override fun createFragment(position: Int) = pages[position]
+        // 首次进入只添加首页；其余页面按需懒加载，重建时由系统自动恢复
+        if (savedInstanceState == null) {
+            supportFragmentManager.beginTransaction()
+                .add(R.id.fragmentContainer, LightMeterFragment(), TAG_LIGHT)
+                .commit()
         }
-        binding.viewPager.orientation = ViewPager2.ORIENTATION_HORIZONTAL
 
         binding.bottomNav.setOnItemSelectedListener { item ->
-            binding.viewPager.currentItem = when (item.itemId) {
-                R.id.nav_light -> 0
-                R.id.nav_sound -> 1
-                R.id.nav_history -> 2
-                else -> 0
-            }
+            showPage(
+                when (item.itemId) {
+                    R.id.nav_sound -> TAG_SOUND
+                    R.id.nav_history -> TAG_HISTORY
+                    R.id.nav_settings -> TAG_SETTINGS
+                    else -> TAG_LIGHT
+                }
+            )
             true
         }
-
-        binding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                val target = when (position) {
-                    0 -> R.id.nav_light
-                    1 -> R.id.nav_sound
-                    else -> R.id.nav_history
-                }
-                if (binding.bottomNav.selectedItemId != target) {
-                    binding.bottomNav.selectedItemId = target
-                }
-            }
-        })
 
         requestNotificationPermission()
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.top_menu, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_settings) {
-            showSettingsDialog()
-            return true
-        }
-        return super.onOptionsItemSelected(item)
-    }
-
-    private fun showSettingsDialog() {
-        val view = layoutInflater.inflate(R.layout.dialog_settings, null)
-        val current = SessionStore.loadSettings(this)
-
-        val switchAlert = view.findViewById<MaterialSwitch>(R.id.switchAlert)
-        val editLight = view.findViewById<EditText>(R.id.editLightThreshold)
-        val editSound = view.findViewById<EditText>(R.id.editSoundThreshold)
-        val switchKeepOn = view.findViewById<MaterialSwitch>(R.id.switchKeepOn)
-
-        switchAlert.isChecked = current.alertEnabled
-        editLight.setText(plain(current.lightThreshold))
-        editSound.setText(plain(current.soundThreshold))
-        switchKeepOn.isChecked = current.keepScreenOn
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings)
-            .setView(view)
-            .setPositiveButton(R.string.ok) { _, _ ->
-                val updated = AppSettings(
-                    alertEnabled = switchAlert.isChecked,
-                    lightThreshold = editLight.text.toString().toFloatOrNull() ?: 1_000f,
-                    soundThreshold = editSound.text.toString().toFloatOrNull() ?: 85f,
-                    keepScreenOn = switchKeepOn.isChecked
-                )
-                SessionStore.saveSettings(this, updated)
-                applySettings()
-                Toast.makeText(this, R.string.ok, Toast.LENGTH_SHORT).show()
+    /** 按需懒加载页面：第一次切换到某个 tab 时才创建对应 Fragment */
+    private fun showPage(tag: String) {
+        val transaction = supportFragmentManager.beginTransaction()
+        TAGS.forEach { t ->
+            val fragment = supportFragmentManager.findFragmentByTag(t)
+            if (fragment != null) {
+                if (t == tag) transaction.show(fragment) else transaction.hide(fragment)
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        }
+        if (supportFragmentManager.findFragmentByTag(tag) == null) {
+            val fragment = when (tag) {
+                TAG_SOUND -> SoundMeterFragment()
+                TAG_HISTORY -> HistoryFragment()
+                TAG_SETTINGS -> SettingsFragment()
+                else -> LightMeterFragment()
+            }
+            transaction.add(R.id.fragmentContainer, fragment, tag)
+            TAGS.forEach { t ->
+                if (t != tag) supportFragmentManager.findFragmentByTag(t)?.let { transaction.hide(it) }
+            }
+        }
+        transaction.commit()
     }
 
     private fun applySettings() {
@@ -132,7 +89,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun plain(value: Float): String =
-        if (value >= 100f) String.format(Locale.getDefault(), "%.0f", value)
-        else String.format(Locale.getDefault(), "%.1f", value)
+    companion object {
+        private const val TAG_LIGHT = "light"
+        private const val TAG_SOUND = "sound"
+        private const val TAG_HISTORY = "history"
+        private const val TAG_SETTINGS = "settings"
+        private val TAGS = listOf(TAG_LIGHT, TAG_SOUND, TAG_HISTORY, TAG_SETTINGS)
+    }
 }
